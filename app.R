@@ -83,10 +83,20 @@ ui <- fluidPage(
         font-weight: bold;
         color: #0d9488;
       }
+      .insight-panel {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 12px 0;
+        overflow-x: auto;
+      }
+      .insight-panel h3 { color: #163047; }
+      .insight-panel .lead { color: #0d766e; font-weight: bold; }
+      .insight-panel li { margin-bottom: 7px; }
     "))
   ),
 
-  titlePanel("MediaOptix"),
+  titlePanel("MediaOptix | v2.0"),
 
   h4("Marketing Mix Modeling & Budget Intelligence"),
 
@@ -126,8 +136,8 @@ ui <- fluidPage(
 
       h4("Optimization Constraints"),
 
-      p("Minimum spend: 50% of original allocation"),
-      p("Maximum spend: 150% of original allocation"),
+      p("Minimum spend: 50% of each channel's original allocation"),
+      p("Maximum spend: 150% of each channel's original allocation"),
 
       downloadButton(
         "download",
@@ -167,7 +177,49 @@ ui <- fluidPage(
 
         tabPanel(
           "Response Curves",
-          plotOutput("response_plot")
+          plotOutput("response_plot"),
+          p("Curves are model estimates. Values outside the historical channel spend ranges are extrapolations.")
+        ),
+
+        tabPanel(
+          "Business Recommendations",
+          div(class = "insight-panel",
+            h3("Recommended media allocation"),
+            uiOutput("recommendation_summary"),
+            tableOutput("recommendation_table"),
+            h4("Why these allocations?"),
+            uiOutput("recommendation_notes"),
+            h4("Before implementing"),
+            p("Treat these recommendations as simulated scenarios, not guaranteed returns. Validate with real data, channel experiments, uncertainty estimates and business constraints before changing an actual budget.")
+          )
+        ),
+
+        tabPanel(
+          "About & Methodology",
+          div(class = "insight-panel",
+            h3("Business objective"),
+            p("Maximize predicted weekly media-attributed revenue under a fixed marketing budget and channel-level spending limits."),
+            h3("Data and validation"),
+            p("156 synthetic weekly observations (January 2023 to December 2025), five media channels and a binary promotion indicator. Spending and revenue are measured in INR lakh."),
+            p("SQL checks covered record count, duplicate weeks, missing values and invalid negative spending or revenue, as well as invalid promotion codes."),
+            h3("Model and evaluation"),
+            p("Ordinary least squares regression with log-transformed media spending captures diminishing returns. The first 124 weeks were used for training and the last 32 weeks for testing."),
+            tags$pre("Revenue = intercept + sum(beta_i * log(1 + spend_i)) + beta_p * Promotion + error"),
+            p(sprintf("Holdout R-squared: %.2f%% | MAPE: %.2f%% | RMSE: %.2f INR lakh.", r2 * 100, mape, rmse)),
+            h3("Optimization and interpretation"),
+            p("The optimizer maximizes the sum of fitted media response curves. Total spend equals the selected weekly budget; each channel is bounded at 50% to 150% of its original INR 10 lakh allocation. The comparison allocation scales the original channel mix proportionally to the selected budget."),
+            p("Marginal ROAS is beta_i / (1 + spend_i): the predicted additional media revenue per additional unit of channel spend. At an interior optimum, marginal returns are equalized; channels at a bound may differ."),
+            p("Media revenue and ROAS exclude baseline demand and promotions. Uplift compares the optimized and proportionally scaled allocations at the same budget."),
+            h3("Limitations"),
+            tags$ul(
+              tags$li("Synthetic data were generated with the same functional form as the fitted model; accuracy is not evidence of commercial forecasting performance."),
+              tags$li("No adstock, explicit seasonality, causal calibration, or uncertainty intervals are included."),
+              tags$li("Zero-spend contribution estimates and curve values outside observed spend ranges depend on extrapolation."),
+              tags$li("Predicted uplift is not realized revenue, profit, or a verified causal effect.")
+            ),
+            h4("Project resources"),
+            tags$a(href = "https://github.com/garema-ai/mediaoptix-mmm", target = "_blank", rel = "noopener noreferrer", "Source code and documentation on GitHub")
+          )
         )
       )
     )
@@ -293,6 +345,53 @@ server <- function(input, output) {
               "#d97706", "#9333ea", "#64748b"),
       lty = 1,
       bty = "n"
+    )
+  })
+
+  # Dynamic business recommendations use the same optimization result.
+  output$recommendation_summary <- renderUI({
+    gain <- revenue(optimized()) - revenue(current())
+    uplift <- 100 * gain / revenue(current())
+    tagList(
+      p(class = "lead", sprintf(
+        "At INR %.2f lakh per week: predicted additional media revenue of INR %.2f lakh (%.2f%% uplift), at the same total spend.",
+        input$budget, gain, uplift
+      )),
+      p("Compare the optimized allocation against the original channel mix scaled to the selected budget. All amounts below are in INR lakh per week.")
+    )
+  })
+
+  output$recommendation_table <- renderTable({
+    change <- optimized() - current()
+    data.frame(
+      Channel = channels,
+      Action = ifelse(change > 0.005, "Increase",
+        ifelse(change < -0.005, "Reduce", "Maintain")),
+      Current = current(),
+      Recommended = optimized(),
+      Change = change,
+      Marginal_ROAS = b / (1 + optimized()),
+      Constraint = ifelse(abs(optimized() - lower) < 1e-6,
+        "At minimum", ifelse(abs(optimized() - upper) < 1e-6,
+          "At maximum", "Within bounds"))
+    )
+  }, digits = 2, striped = TRUE, bordered = FALSE)
+
+  output$recommendation_notes <- renderUI({
+    at_min <- channels[abs(optimized() - lower) < 1e-6]
+    at_max <- channels[abs(optimized() - upper) < 1e-6]
+    tagList(
+      p("The optimizer reallocates spend based on marginal returns, rather than historical average ROAS alone."),
+      if (length(at_min)) p(paste(
+        "At the minimum permitted spend:", paste(at_min, collapse = ", "),
+        "- further reductions are blocked by the spending floor."
+      )),
+      if (length(at_max)) p(paste(
+        "At the maximum permitted spend:", paste(at_max, collapse = ", "),
+        "- further increases are blocked by the spending ceiling."
+      )),
+      p("For channels not at either bound, the optimal marginal returns are approximately equal."),
+      p(sprintf("Budget check: allocated INR %.2f lakh against a target of INR %.2f lakh.", sum(optimized()), input$budget))
     )
   })
 
