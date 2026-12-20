@@ -8,6 +8,30 @@ and supporting data-driven budget allocation.
 
 [**Explore the Live Dashboard →**](https://01a2939f-2bd1-0cf2-c5e2-df42a3f31c52.share.connect.posit.cloud/)
 
+## Dashboard Preview
+
+### Budget Optimization & Scenario Planning
+
+![Dashboard Overview](Dashboard%20overview.png)
+
+Interactive media allocation across five marketing
+channels with a predicted revenue uplift of 1.03%
+within a fixed INR 10 lakh weekly budget.
+
+### Model Performance & Validation
+
+![Model Performance](Model%20Perfomance.png)
+
+Out-of-sample R² of 87.22% and MAPE of 2.11%
+across 32 test weeks.
+
+### Media Response Curves
+
+![Response Curves](Response%20Curve.png)
+
+Logarithmic response curves demonstrating
+diminishing returns across five marketing channels.
+
 ## Business Problem
 
 How can businesses maximize marketing returns without
