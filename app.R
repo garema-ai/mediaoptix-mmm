@@ -98,9 +98,11 @@ ui <- fluidPage(
 
   titlePanel("MediaOptix | v2.0"),
 
-  h4("Marketing Mix Modeling & Budget Intelligence"),
+  h4("Turning Media Spend into Smarter Decisions"),
+  
+  p("Marketing Mix Modeling & Budget Intelligence"),
 
-  p("Independent portfolio project | Synthetic data"),
+  p("Designed by Garema Dogra | Independent portfolio project | Synthetic data"),
 
   hr(),
 
