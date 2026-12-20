@@ -32,6 +32,20 @@ across 32 test weeks.
 Logarithmic response curves demonstrating
 diminishing returns across five marketing channels.
 
+### Turning Media Spend into Smarter Decisions
+
+## Why MediaOptix?
+
+The name MediaOptix combines three ideas:
+
+- **Media:** Marketing channels and advertising investments.
+- **Optimization:** Maximizing returns through intelligent budget allocation.
+- **Optics:** Bringing clarity and visibility to complex marketing data.
+
+MediaOptix bridges the gap between statistical modeling
+and commercial decision-making, transforming marketing
+data into actionable investment recommendations.
+
 ## Business Problem
 
 How can businesses maximize marketing returns without
