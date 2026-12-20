@@ -91,6 +91,19 @@ optimization and interactive scenario planning.
 - Model performance metrics
 - Downloadable budget reports
 
+## What's New in MediaOptix v2.0
+
+- Dynamic channel allocation recommendations
+- Interactive budget scenarios from INR 8 to 12 lakh
+- Marginal ROAS and spending constraint analysis
+- Automated business recommendations
+- Dedicated About & Methodology section
+- Downloadable and validated CSV budget reports
+
+MediaOptix translates statistical model outputs into
+actionable marketing investment recommendations using
+simulated data and constrained optimization.
+
 ## Methodology & Limitations
 
 The model uses multiple regression with logarithmic
